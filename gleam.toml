@@ -2,8 +2,10 @@ name = "compresso"
 version = "0.1.0"
 target = "erlang"
 
-description = "WIP: Compression package with Gzip, Deflate/Inflate & Brotli support using zlib."
+description = "Compression package with Gzip, Deflate/Inflate & Brotli support using zlib."
 licences = ["Apache-2.0"]
+
+repository = { type = "github", user = "vshakitskiy", repo = "compresso" }
 
 [dependencies]
 gleam_stdlib = ">= 0.44.0 and < 2.0.0"
