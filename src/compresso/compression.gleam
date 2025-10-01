@@ -60,7 +60,7 @@ pub fn init_deflate(
     _ -> atom.create("default")
   }
 
-  exception.rescue(fn() {
+  rescue_log(fn() {
     deflate_init(
       stream,
       compression_level,
@@ -71,14 +71,6 @@ pub fn init_deflate(
     )
   })
   |> result.replace(Nil)
-  |> result.map_error(fn(e) {
-    logging.log(
-      logging.Error,
-      "Failed to initialize deflate: " <> string.inspect(e),
-    )
-
-    Nil
-  })
 }
 
 @external(erlang, "zlib", "open")
@@ -112,12 +104,8 @@ pub type Flush {
 pub fn deflate(stream: Stream, data: BitArray, flush: Flush) -> List(BitArray)
 
 pub fn end_deflate(stream: Stream) -> Result(Nil, Nil) {
-  exception.rescue(fn() { deflate_end(stream) })
+  rescue_log(fn() { deflate_end(stream) })
   |> result.replace(Nil)
-  |> result.map_error(fn(e) {
-    logging.log(logging.Error, "Failed to end deflate: " <> string.inspect(e))
-    Nil
-  })
 }
 
 @external(erlang, "zlib", "deflateEnd")
@@ -130,13 +118,11 @@ fn gzip(data: BitArray) -> BitArray
 fn gunzip(data: BitArray) -> BitArray
 
 pub fn gzip_deflate(data: BitArray) -> Result(BitArray, Nil) {
-  exception.rescue(fn() { gzip(data) })
-  |> result.replace_error(Nil)
+  rescue_log(fn() { gzip(data) })
 }
 
 pub fn gzip_inflate(data: BitArray) -> Result(BitArray, Nil) {
-  exception.rescue(fn() { gunzip(data) })
-  |> result.replace_error(Nil)
+  rescue_log(fn() { gunzip(data) })
 }
 
 @external(erlang, "compresso_ffi", "brotli_deflate")
@@ -144,3 +130,11 @@ pub fn brotli_deflate(data: BitArray) -> Result(BitArray, Nil)
 
 @external(erlang, "compresso_ffi", "brotli_inflate")
 pub fn brotli_inflate(data: BitArray) -> Result(BitArray, Nil)
+
+fn rescue_log(f: fn() -> a) -> Result(a, Nil) {
+  exception.rescue(f)
+  |> result.map_error(fn(e) {
+    logging.log(logging.Error, "Failed to end deflate: " <> string.inspect(e))
+    Nil
+  })
+}

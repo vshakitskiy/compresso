@@ -1,5 +1,5 @@
 name = "compresso"
-version = "0.1.0"
+version = "0.2.0"
 target = "erlang"
 
 description = "Compression package with Gzip, Deflate/Inflate & Brotli support using zlib."

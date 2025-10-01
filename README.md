@@ -6,6 +6,6 @@ Compression package with Gzip, Deflate/Inflate & Brotli support using zlib.
 [![Hex Docs](https://img.shields.io/badge/hex-docs-ffaff3)](https://hexdocs.pm/compresso/)
 
 ```sh
-gleam add compresso@v0.1.0
+gleam add compresso@v0.2.0
 ```
 
