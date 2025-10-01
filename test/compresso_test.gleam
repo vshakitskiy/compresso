@@ -1,6 +1,7 @@
 import compresso
 import gleam/bit_array
 import gleam/list
+import gleam/result
 import gleam/yielder
 import gleeunit
 
@@ -10,18 +11,35 @@ pub fn main() -> Nil {
   gleeunit.main()
 }
 
+pub fn gzip_test() {
+  let assert Ok(compressed) =
+    compresso.gzip_deflate(bit_array.from_string(quote))
+  let assert Ok(data) =
+    compresso.gzip_inflate(compressed) |> result.try(bit_array.to_string)
+  assert data == quote
+}
+
 pub fn gzip_yielder_test() {
   let chunks =
     chunk_text(bit_array.from_string(quote), 8, [])
     |> yielder.from_list()
 
-  let compressed = compresso.gzip_yielder(chunks)
+  let compressed = compresso.gzip_deflate_yielder(chunks)
 
   let assert Ok(data) =
     yielder.fold(compressed, <<>>, fn(acc, data) { <<acc:bits, data:bits>> })
-    |> compresso.gunzip()
-    |> bit_array.to_string()
+    |> compresso.gzip_inflate()
+    |> result.try(bit_array.to_string)
 
+  assert data == quote
+}
+
+pub fn brotli_test() {
+  let assert Ok(compressed) =
+    compresso.brotli_deflate(bit_array.from_string(quote))
+
+  let assert Ok(data) =
+    compresso.brotli_inflate(compressed) |> result.try(bit_array.to_string)
   assert data == quote
 }
 

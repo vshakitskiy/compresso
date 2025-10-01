@@ -4,8 +4,8 @@ import gleam/option.{None, Some}
 import gleam/yielder
 
 /// Compresses the given data using gzip.
-pub fn gzip(data: BitArray) -> BitArray {
-  compression.gzip(data)
+pub fn gzip_deflate(data: BitArray) -> Result(BitArray, Nil) {
+  compression.gzip_deflate(data)
 }
 
 type YielderAcc {
@@ -17,7 +17,7 @@ type YielderAcc {
 }
 
 /// Lazily compresses data using gzip.
-pub fn gzip_yielder(
+pub fn gzip_deflate_yielder(
   uncompressed: yielder.Yielder(BitArray),
 ) -> yielder.Yielder(BitArray) {
   let stream = compression.init_stream()
@@ -70,6 +70,16 @@ fn deflate_until_not_empty(acc: YielderAcc) -> #(BitArray, YielderAcc) {
 }
 
 /// Decompresses the given data using gzip.
-pub fn gunzip(data: BitArray) -> BitArray {
-  compression.gunzip(data)
+pub fn gzip_inflate(data: BitArray) -> Result(BitArray, Nil) {
+  compression.gzip_inflate(data)
+}
+
+/// Compresses the given data using brotli.
+pub fn brotli_deflate(data: BitArray) -> Result(BitArray, Nil) {
+  compression.brotli_deflate(data)
+}
+
+/// Decompresses the given data using brotli.
+pub fn brotli_inflate(data: BitArray) -> Result(BitArray, Nil) {
+  compression.brotli_inflate(data)
 }

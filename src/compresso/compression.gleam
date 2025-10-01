@@ -124,7 +124,23 @@ pub fn end_deflate(stream: Stream) -> Result(Nil, Nil) {
 fn deflate_end(stream: Stream) -> atom.Atom
 
 @external(erlang, "zlib", "gzip")
-pub fn gzip(data: BitArray) -> BitArray
+fn gzip(data: BitArray) -> BitArray
 
 @external(erlang, "zlib", "gunzip")
-pub fn gunzip(data: BitArray) -> BitArray
+fn gunzip(data: BitArray) -> BitArray
+
+pub fn gzip_deflate(data: BitArray) -> Result(BitArray, Nil) {
+  exception.rescue(fn() { gzip(data) })
+  |> result.replace_error(Nil)
+}
+
+pub fn gzip_inflate(data: BitArray) -> Result(BitArray, Nil) {
+  exception.rescue(fn() { gunzip(data) })
+  |> result.replace_error(Nil)
+}
+
+@external(erlang, "compresso_ffi", "brotli_deflate")
+pub fn brotli_deflate(data: BitArray) -> Result(BitArray, Nil)
+
+@external(erlang, "compresso_ffi", "brotli_inflate")
+pub fn brotli_inflate(data: BitArray) -> Result(BitArray, Nil)
